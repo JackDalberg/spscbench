@@ -2,6 +2,7 @@ package ringbench
 
 import (
 	"fmt"
+	"runtime"
 	"sync"
 	"testing"
 )
@@ -13,7 +14,7 @@ import (
 		-run='^$' \
 		-bench=. \
 		-benchtime=100000000x \
-		-count=5 \
+		-count=7 \
 		-cpu=4 \
 		-benchmem \
 		-cpuprofile=${ver}.cpu.pprof \
@@ -29,8 +30,8 @@ func BenchmarkRingBuffer_Reads(b *testing.B) {
 
 	var wg sync.WaitGroup
 	wg.Go(func() {
-		//		runtime.LockOSThread()
-		//		defer runtime.UnlockOSThread()
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
 		for i := range iters {
 			val := rb.Pop()
 			if val != i {
@@ -39,8 +40,8 @@ func BenchmarkRingBuffer_Reads(b *testing.B) {
 		}
 	})
 
-	//	runtime.LockOSThread()
-	//	defer runtime.UnlockOSThread()
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	b.ResetTimer()
 	for i := range iters {
 		rb.Push(i)
