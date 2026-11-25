@@ -38,7 +38,10 @@ func (r *RingBuffer[T]) Push(item T) {
 }
 
 func (r *RingBuffer[T]) TryPush(item T) bool {
-	nextWrite := (r.writeIdx.Load() + 1) % int64(len(r.buf))
+	nextWrite := r.writeIdx.Load() + 1
+	if nextWrite == int64(len(r.buf)) {
+		nextWrite = 0
+	}
 	if nextWrite == r.readIdxCached {
 		r.readIdxCached = r.readIdx.Load()
 		if nextWrite == r.readIdxCached {
@@ -76,6 +79,10 @@ func (r *RingBuffer[T]) TryPop() (T, bool) {
 		}
 	}
 	item := r.buf[r.readIdx.Load()]
-	r.readIdx.Store((readIdx + 1) % int64(len(r.buf)))
+	readIdx += 1
+	if readIdx == int64(len(r.buf)) {
+		readIdx = 0
+	}
+	r.readIdx.Store(readIdx)
 	return item, true
 }
