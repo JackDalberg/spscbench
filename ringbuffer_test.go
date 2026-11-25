@@ -32,15 +32,9 @@ func BenchmarkRingBuffer_Reads(b *testing.B) {
 		//		runtime.LockOSThread()
 		//		defer runtime.UnlockOSThread()
 		for i := range iters {
-		inner:
-			for {
-				val, ok := rb.Pop()
-				if ok {
-					if val != i {
-						panic(fmt.Errorf("invalid read got=%d want=%d", i, val))
-					}
-					break inner
-				}
+			val := rb.Pop()
+			if val != i {
+				panic(fmt.Errorf("invalid read got=%d want=%d", i, val))
 			}
 		}
 	})
@@ -49,8 +43,7 @@ func BenchmarkRingBuffer_Reads(b *testing.B) {
 	//	defer runtime.UnlockOSThread()
 	b.ResetTimer()
 	for i := range iters {
-		for !rb.Push(i) {
-		}
+		rb.Push(i)
 	}
 
 	wg.Wait()
