@@ -13,6 +13,7 @@ import (
 		-run='^$' \
 		-bench=. \
 		-benchtime=10000000x \
+		-count=5 \
 		-cpu=4 \
 		-benchmem \
 		-cpuprofile=${ver}.cpu.pprof \
