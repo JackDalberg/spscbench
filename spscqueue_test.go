@@ -1,4 +1,4 @@
-package ringbench
+package spscbench
 
 import (
 	"fmt"
@@ -22,18 +22,18 @@ import (
 		| tee ${ver}.txt
 */
 
-func BenchmarkRingBuffer_Reads(b *testing.B) {
+func BenchmarkSPSCQueue_Reads(b *testing.B) {
 	const bufSize = 10_000
 	iters := b.N
 
-	rb := NewRingBuffer[int](bufSize)
+	queue := NewSPSCQueue[int](bufSize)
 
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
 		for i := range iters {
-			val := rb.Pop()
+			val := queue.Pop()
 			if val != i {
 				panic(fmt.Errorf("invalid read got=%d want=%d", i, val))
 			}
@@ -44,7 +44,7 @@ func BenchmarkRingBuffer_Reads(b *testing.B) {
 	defer runtime.UnlockOSThread()
 	b.ResetTimer()
 	for i := range iters {
-		rb.Push(i)
+		queue.Push(i)
 	}
 
 	wg.Wait()
