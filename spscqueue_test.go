@@ -2,7 +2,6 @@ package spscbench
 
 import (
 	"fmt"
-	"runtime"
 	"sync"
 	"testing"
 )
@@ -30,8 +29,6 @@ func BenchmarkSPSCQueue_Reads(b *testing.B) {
 
 	var wg sync.WaitGroup
 	wg.Go(func() {
-		runtime.LockOSThread()
-		defer runtime.UnlockOSThread()
 		for i := range iters {
 			val := queue.Pop()
 			if val != i {
@@ -40,8 +37,6 @@ func BenchmarkSPSCQueue_Reads(b *testing.B) {
 		}
 	})
 
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
 	b.ResetTimer()
 	for i := range iters {
 		queue.Push(i)

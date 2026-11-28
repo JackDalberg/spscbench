@@ -43,12 +43,14 @@ func (q *SPSCQueue[T]) TryPush(item T) bool {
 	if nextWrite == int64(len(q.buf)) {
 		nextWrite = 0
 	}
+
 	if nextWrite == q.readIdxCached {
 		q.readIdxCached = q.readIdx.Load()
 		if nextWrite == q.readIdxCached {
 			return false
 		}
 	}
+
 	q.buf[writeIdx] = item
 	q.writeIdxLocal = nextWrite
 	q.writeIdx.Store(nextWrite)
