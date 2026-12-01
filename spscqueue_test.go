@@ -1,7 +1,6 @@
 package spscbench
 
 import (
-	"runtime"
 	"sync"
 	"testing"
 )
@@ -29,31 +28,33 @@ func BenchmarkSPSCQueue_Reads(b *testing.B) {
 	//	b.Run("size=1", func(b *testing.B) { benchmarkSPSCQueue[uint8](b) })
 	//	b.Run("size=2", func(b *testing.B) { benchmarkSPSCQueue[uint16](b) })
 	//	b.Run("size=4", func(b *testing.B) { benchmarkSPSCQueue[uint32](b) })
-	b.Run("size=8", func(b *testing.B) { benchmarkSPSCQueue[uint64](b) })
+	b.Run("size=8", func(b *testing.B) { benchmarkSPSCQueue(b) })
 }
 
-func benchmarkSPSCQueue[T any](b *testing.B) {
+func benchmarkSPSCQueue(b *testing.B) {
 	const bufSize = 10_000
 	iters := b.N
 
-	queue := NewSPSCQueue[T](bufSize)
+	queue := NewSPSCQueue[int](bufSize)
 
 	var wg sync.WaitGroup
-	var sink T
+	var sum int
 	wg.Go(func() {
 		for range iters {
-			sink = queue.Pop()
+			sum += queue.Pop()
 		}
 	})
 
+	correctSum := 0
 	b.ResetTimer()
-	for range iters {
-		var zero T
-		queue.Push(zero)
+	for i := range iters {
+		queue.Push(i & 31)
+		correctSum += i & 31
 	}
-
 	wg.Wait()
-	runtime.KeepAlive(sink)
+	if sum != correctSum {
+		b.Error("calulated sum is wrong")
+	}
 }
 
 // After the change to exclude atomics completely, the correctness depends heavily on the assembly produced.
