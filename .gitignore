@@ -2,3 +2,4 @@
 *.txt
 *.pprof
 *.out
+*.dSYM
